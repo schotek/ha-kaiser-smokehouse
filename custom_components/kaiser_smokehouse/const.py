@@ -1,8 +1,11 @@
 """Constants for the Kaiser Smokehouse integration."""
 
 DOMAIN = "kaiser_smokehouse"
+VERSION = "0.2.0"  # keep in sync with manifest.json
 
 DEFAULT_SCAN_INTERVAL = 10  # seconds
+
+FRONTEND_URL = "/kaiser_smokehouse/kaiser-smokehouse-card.js"
 
 # Ranges from the manufacturer's manual (2024 control unit)
 CHAMBER_TARGET_MIN = 15.0

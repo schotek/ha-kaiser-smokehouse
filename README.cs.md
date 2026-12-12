@@ -14,12 +14,36 @@ vzduchový kompresor generátoru kouře SMOKEMEISTER) do Home Assistantu.
 - Zapnutí/vypnutí, auto‑vypnutí při dosažení jádra, režim delta‑T
 - Nastavení z UI (config flow) — stačí IP adresa jednotky
 
+- **Přibalená Lovelace karta** s průvodcem uzením — viz níže
+
 ### Plán
 
-- [ ] Přibalená Lovelace karta: živý stav, průvodce uzením s profily z manuálu,
-      pasterizační hlídka, celoobrazovkové upozornění s gongem a hlasem
-- [ ] Chybové stavy (přehřátí, porucha čidla, dokončeno) jako eventy
+- [ ] Chybové stavy (přehřátí, porucha čidla) jako eventy
 - [ ] Automatické vyhledání jednotky v síti
+
+## Lovelace karta
+
+Integrace rovnou obsahuje kartu na dashboard — servíruje a registruje se sama,
+nic dalšího se neinstaluje. Přidáš ji z výběru karet (*Kaiser Smokehouse
+Card*) nebo YAMLem:
+
+```yaml
+type: custom:kaiser-smokehouse-card
+device: <id zařízení>   # vybereš ve vizuálním editoru
+```
+
+| Průvodce 1/3 | 2/3 | 3/3 |
+| --- | --- | --- |
+| ![Krok 1](docs/wizard-step1.png) | ![Krok 2](docs/wizard-step2.png) | ![Krok 3](docs/wizard-step3.png) |
+
+Co umí: živý stav (komora/sondy/dmychadlo, světlé i tmavé téma, cs/en/de/fr),
+**průvodce uzením** s profily z manuálu (studené profily nechají spirálu
+vypnutou), volitelné rozpálení štěpky (100 % na 10 min), **pasterizační
+hlídku** (65 °C → 7 min · 63 → 15 · 60 → 35 · 58 → 120) a celoobrazovková
+upozornění s gongem a hlasem, opakovaná do potvrzení.
+
+Pozn.: prohlížeč pustí zvuk až po prvním dotyku stránky — na nástěnném
+tabletu stačí jednou klepnout (nebo „Vyzkoušet zvuk" v průvodci).
 
 ## Příprava
 

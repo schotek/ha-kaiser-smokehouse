@@ -21,6 +21,8 @@ class KaiserEntity(CoordinatorEntity[KaiserCoordinator]):
         host = entry.data[CONF_HOST]
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_translation_key = key
+        # Stable, rename-proof handle for the bundled Lovelace card
+        self._attr_extra_state_attributes = {"kaiser_key": key}
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,

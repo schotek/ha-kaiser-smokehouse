@@ -20,13 +20,75 @@ smoke generator air pump).
 - Switch the unit on/off, toggle auto-shutoff at core target, toggle delta‑T mode
 - Config flow — set up from the UI with just the unit's IP address
 
+- **Bundled Lovelace card** with a guided smoking wizard, pasteurization
+  watchdog and full-screen alerts — see below
+
 ### Roadmap
 
-- [ ] Bundled Lovelace card: live state, guided smoking wizard with recommended
-      profiles from the manual, pasteurization watchdog (core temperature held
-      for the required time), full-screen alert with chime and voice announcement
-- [ ] Error states (overheating, sensor failure, finished) as events
+- [ ] Error states (overheating, sensor failure) as events
 - [ ] Unit autodiscovery
+
+## Lovelace card
+
+The integration bundles a dashboard card. It is served and registered
+automatically — no extra HACS frontend repository, no manual resource. Add it
+from the card picker (*Kaiser Smokehouse Card*) or by YAML:
+
+```yaml
+type: custom:kaiser-smokehouse-card
+device: <device id>   # pick the smokehouse in the visual editor
+title: Smokehouse     # optional
+sounds: true          # chime on this device
+voice: true           # spoken announcement (cs/en/de/fr)
+```
+
+| Wizard – what are you smoking | Recommended values | Summary & start |
+| --- | --- | --- |
+| ![Step 1](docs/wizard-step1.png) | ![Step 2](docs/wizard-step2.png) | ![Step 3](docs/wizard-step3.png) |
+
+| Light theme | Dark theme |
+| --- | --- |
+| ![Card](docs/card-idle.png) | ![Card dark](docs/card-dark.png) |
+
+What it does:
+
+- **Live state** — chamber vs. target, meat probes, air pump, heating;
+  follows your Home Assistant theme and language
+- **Guided smoking wizard** — profiles from the manufacturer's manual (trout,
+  salmon, pork belly, poultry, sausages, cheese; cold-smoke profiles keep the
+  heater off and use a timer instead), recommended chamber/core/air-pump
+  values, delta‑T option and an optional chip-kindling phase
+  (air pump 100 % for 10 minutes, then back to the profile value)
+- **Pasteurization watchdog** — once the core reaches the target it counts the
+  required holding time (65 °C → 7 min · 63 → 15 · 60 → 35 · 58 → 120) and
+  only then announces the smoking as done
+- **Alerts** — full-screen overlay with a chime and a voice announcement,
+  repeated until confirmed; also when the unit switches itself off or the
+  connection is lost
+- **Finish estimate** from the meat-probe temperature trend
+
+Notes:
+
+- Browsers unlock audio only after the page has been touched once — on a wall
+  tablet, tap anywhere (or use *Test sound* in the wizard) after loading.
+- The smoking session (profile, countdowns) is kept per display in the
+  browser's local storage; the safety-relevant shutoff runs in the unit itself
+  (auto shutoff at core target).
+- For push notifications to your phone, pair it with a plain automation:
+
+```yaml
+automation:
+  - alias: Smokehouse finished – push
+    triggers:
+      - trigger: numeric_state
+        entity_id: sensor.<your_device>_meat_probe_1
+        above: 62.5
+        for: "00:15:00"
+    actions:
+      - action: notify.mobile_app_<your_phone>
+        data:
+          message: "Smoking finished — core target held."
+```
 
 ## Prerequisites
 
