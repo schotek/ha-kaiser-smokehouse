@@ -1,7 +1,7 @@
 """Constants for the Kaiser Smokehouse integration."""
 
 DOMAIN = "kaiser_smokehouse"
-VERSION = "0.3.0"  # keep in sync with manifest.json
+VERSION = "0.3.1"  # keep in sync with manifest.json
 
 DEFAULT_SCAN_INTERVAL = 10  # seconds
 

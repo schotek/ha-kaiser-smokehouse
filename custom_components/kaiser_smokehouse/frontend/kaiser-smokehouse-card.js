@@ -4,7 +4,7 @@
  * full-screen alerts with chime + voice. No build step, no dependencies.
  */
 (() => {
-  const CARD_VERSION = "0.3.0";
+  const CARD_VERSION = "0.3.1";
 
   // Core temperature → minimum holding time (minutes). From the manual.
   const PASTEURIZATION = [
@@ -205,6 +205,7 @@
 
     set hass(hass) {
       this._hass = hass;
+      this._entities = null; // re-resolve: probes gain kaiser_key when plugged in
       if (!this._rendered) { this._render(); this._rendered = true; }
       this._update();
     }
@@ -237,8 +238,16 @@
         const key = st && st.attributes && st.attributes.kaiser_key;
         if (key) map[`${id.split(".")[0]}:${key}`] = id;
       }
-      if (Object.keys(map).length >= 8) this._entities = map;
+      if (Object.keys(map).length) this._entities = map;
       return map;
+    }
+
+    _moreInfo(key) {
+      const id = this._map()[key];
+      if (!id) return;
+      this.dispatchEvent(new CustomEvent("hass-more-info", {
+        detail: { entityId: id }, bubbles: true, composed: true,
+      }));
     }
     _st(key) {
       const id = this._map()[key];
@@ -573,18 +582,18 @@
           <span class="name" id="c-title">Udírna</span>
           <span class="pill" id="c-pill">—</span>
         </div>
-        <div id="c-idle">
+        <div id="c-idle" class="u" data-key="sensor:chamber_temperature">
           <div class="lbl" id="l-chamber">—</div>
           <div class="big"><span id="c-temp">–</span><small> °C</small></div>
         </div>
         <div id="c-active" class="hidden">
           <div class="chips" id="c-chips"></div>
           <div class="bars">
-            <div class="bar-row">
+            <div class="bar-row u" data-key="sensor:chamber_temperature">
               <div class="top"><span id="l-ch2">—</span><b id="c-ch-val">–</b></div>
               <div class="track"><div class="fill" id="c-ch-fill"></div></div>
             </div>
-            <div class="bar-row" id="c-core-row">
+            <div class="bar-row u" id="c-core-row" data-key="sensor:probe1">
               <div class="top"><span id="l-core">—</span><b id="c-core-val">–</b></div>
               <div class="track"><div class="fill amber" id="c-core-fill"></div></div>
             </div>
@@ -602,6 +611,12 @@
           <button class="btn warn hidden" id="b-end">—</button>
         </div>
       </ha-card>`;
+
+      /* tap on a value opens the HA detail dialog (graph; slider for numbers) */
+      this.shadowRoot.querySelector("ha-card").addEventListener("click", (ev) => {
+        const el = ev.target && ev.target.closest ? ev.target.closest("[data-key]") : null;
+        if (el) { this._ensureAudio(); this._moreInfo(el.dataset.key); }
+      });
 
       this.shadowRoot.getElementById("b-power").addEventListener("click", () => {
         this._ensureAudio();
@@ -657,22 +672,22 @@
       S.getElementById("b-wiz").textContent = t("wizard");
       S.getElementById("b-end").textContent = t("end");
 
-      /* info rows */
+      /* info rows (tap opens detail: sensors show a graph, numbers a slider) */
       const rows = [];
       const probe1 = this._num("sensor:probe1");
       const probe2 = this._num("sensor:probe2");
       const fan = this._num("sensor:fan");
       const chTarget = this._num("number:chamber_target");
       if (!active) {
-        rows.push([t("probe1"), probe1 == null ? t("not_connected") : `${probe1.toLocaleString(this._hass.language)} °C`]);
-        rows.push([t("probe2"), probe2 == null ? t("not_connected") : `${probe2.toLocaleString(this._hass.language)} °C`]);
+        rows.push([t("probe1"), probe1 == null ? t("not_connected") : `${probe1.toLocaleString(this._hass.language)} °C`, "sensor:probe1"]);
+        rows.push([t("probe2"), probe2 == null ? t("not_connected") : `${probe2.toLocaleString(this._hass.language)} °C`, "sensor:probe2"]);
       } else if (probe2 != null) {
-        rows.push([t("probe2"), `${probe2.toLocaleString(this._hass.language)} °C`]);
+        rows.push([t("probe2"), `${probe2.toLocaleString(this._hass.language)} °C`, "sensor:probe2"]);
       }
-      rows.push([t("fan"), fan == null ? "—" : `${fan} %`]);
-      if (!active && chTarget != null) rows.push([`${t("chamber")} · ${t("target")}`, `${chTarget} °C`]);
+      rows.push([t("fan"), fan == null ? "—" : `${fan} %`, "number:fan"]);
+      if (!active && chTarget != null) rows.push([`${t("chamber")} · ${t("target")}`, `${chTarget} °C`, "number:chamber_target"]);
       S.getElementById("c-rows").innerHTML = rows
-        .map(([k, v]) => `<div class="row"><span>${k}</span><b>${v}</b></div>`)
+        .map(([k, v, key]) => `<div class="row u" data-key="${key}"><span>${k}</span><b>${v}</b></div>`)
         .join("");
 
       this._sampleEta();
@@ -715,9 +730,9 @@
       if (this._on("binary_sensor:heating")) chips.push([t("heating"), "hot"]);
       if (this._on("switch:delta_t")) chips.push(["δT", ""]);
       const fan = this._num("sensor:fan");
-      if (fan != null) chips.push([`${t("fan")} ${fan} %`, ""]);
+      if (fan != null) chips.push([`${t("fan")} ${fan} %`, "u", "number:fan"]);
       S.getElementById("c-chips").innerHTML = chips
-        .map(([c, cls]) => `<span class="chip ${cls}">${c}</span>`)
+        .map(([c, cls, key]) => `<span class="chip ${cls}"${key ? ` data-key="${key}"` : ""}>${c}</span>`)
         .join("");
 
       /* drying box */
