@@ -11,6 +11,9 @@ Assistantu.
 | --- | --- |
 | ![Zařízení v HA](docs/device-page.jpg) | ![Web jednotky](docs/unit-web-ui.jpg) |
 
+*Vlevo zařízení se všemi entitami v Home Assistantu, vpravo vestavěné webové
+rozhraní jednotky — integrace mluví stejným API, jen lokálně a bez cloudu.*
+
 ## Funkce
 
 - Čistě **lokální** komunikace (žádný cloud, žádný účet)
@@ -39,13 +42,22 @@ sounds: true            # gong na tomto zařízení
 voice: true             # hlasové oznámení (cs/en/de/fr)
 ```
 
-| Průvodce — co udíte | Doporučené hodnoty | Souhrn a start |
+| Krok 1 · Co udíte? | Krok 2 · Doporučené hodnoty | Krok 3 · Souhrn a start |
 | --- | --- | --- |
-| ![Krok 1](docs/wizard-step1.png) | ![Krok 2](docs/wizard-step2.png) | ![Krok 3](docs/wizard-step3.png) |
+| ![Výběr profilu](docs/wizard-step1.png) | ![Doporučené hodnoty](docs/wizard-step2.png) | ![Souhrn a start](docs/wizard-step3.png) |
+
+*Krok 1: šest profilů z manuálu výrobce (studené uzení označeno) + vlastní
+nastavení. Krok 2: předvyplněné hodnoty a volba hlídání konce — **sonda
+v jádře**, nebo **časovač** (bez zapojené sondy se předvybere sám) — plus
+režim sušení. Krok 3: souhrn, rozpálení štěpky, auto‑vypnutí po časovači
+a zkouška zvuku.*
 
 | Světlé téma | Tmavé téma |
 | --- | --- |
-| ![Karta](docs/card-idle.png) | ![Tmavá karta](docs/card-dark.png) |
+| ![Karta ve světlém tématu](docs/card-idle.png) | ![Karta v tmavém tématu](docs/card-dark.png) |
+
+*Karta v klidovém stavu. Klepnutí na hodnotu otevře detail s historií —
+u teplot graf, u dmychadla a cíle komory rovnou posuvník.*
 
 Co umí:
 
@@ -55,6 +67,10 @@ Co umí:
   bok, drůbež, klobásy, sýr; studené profily nechají spirálu vypnutou a jedou
   na časovač), doporučené hodnoty komory/jádra/dmychadla, volba delta‑T
   a volitelné rozpálení štěpky (dmychadlo 100 % na 10 minut, pak zpět)
+- **Konec uzení sondou, nebo časovačem** — bez zapojené vpichové sondy
+  (malé ryby, sýry…) hlídá konec uzení časovač (0,5–24 h), který po uplynutí
+  může udírnu sám vypnout; se zapnutým sušením se časovač spouští až po
+  dosušení
 - **Režim sušení** — volitelná fáze před kouřem (30–60 min) na 70 % cílové
   teploty bez dmychadla; karta připomene pootevřená dvířka a po dosušení
   spustí kouř s výzvou „zavři udírnu"

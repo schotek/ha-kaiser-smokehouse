@@ -4,7 +4,7 @@
  * full-screen alerts with chime + voice. No build step, no dependencies.
  */
 (() => {
-  const CARD_VERSION = "0.3.1";
+  const CARD_VERSION = "0.4.0";
 
   // Core temperature → minimum holding time (minutes). From the manual.
   const PASTEURIZATION = [
@@ -16,13 +16,13 @@
 
   // Profiles from the manual's smoking-time table.
   const PROFILES = [
-    { id: "trout",   chamber: 75, range: [70, 80], core: 60,  fan: 50, hours: "2–3 h",  cold: false },
-    { id: "salmon",  chamber: 22, range: [20, 25], core: null, fan: 25, hours: "4–8 h",  cold: true, durH: 6 },
-    { id: "pork",    chamber: 70, range: [65, 75], core: 63,  fan: 50, hours: "8–12 h", cold: false },
-    { id: "poultry", chamber: 85, range: [80, 90], core: 74,  fan: 50, hours: "3–4 h",  cold: false },
-    { id: "sausage", chamber: 65, range: [60, 70], core: 64,  fan: 50, hours: "5–6 h",  cold: false },
-    { id: "cheese",  chamber: 22, range: [20, 25], core: null, fan: 25, hours: "2–4 h",  cold: true, durH: 3 },
-    { id: "custom",  chamber: 70, range: [15, 145], core: 63, fan: 50, hours: "—",      cold: false },
+    { id: "trout",   chamber: 75, range: [70, 80], core: 60,  fan: 50, hours: "2–3 h",  cold: false, durH: 2.5 },
+    { id: "salmon",  chamber: 22, range: [20, 25], core: null, fan: 25, hours: "4–8 h",  cold: true,  durH: 6 },
+    { id: "pork",    chamber: 70, range: [65, 75], core: 63,  fan: 50, hours: "8–12 h", cold: false, durH: 10 },
+    { id: "poultry", chamber: 85, range: [80, 90], core: 74,  fan: 50, hours: "3–4 h",  cold: false, durH: 3.5 },
+    { id: "sausage", chamber: 65, range: [60, 70], core: 64,  fan: 50, hours: "5–6 h",  cold: false, durH: 5.5 },
+    { id: "cheese",  chamber: 22, range: [20, 25], core: null, fan: 25, hours: "2–4 h",  cold: true,  durH: 3 },
+    { id: "custom",  chamber: 70, range: [15, 145], core: 63, fan: 50, hours: "—",      cold: false, durH: 4 },
   ];
 
   const STR = {
@@ -47,6 +47,11 @@
       pasteur_run: (mm) => `holding… ${mm} remaining`, pasteur_done: "done — safe to eat",
       kindling: (mm) => `Kindling — air pump 100 %, ${mm} left`,
       eta: "Estimated finish", eta_na: "estimating…", timer: (mm) => `Timer: ${mm} remaining`,
+      watch: "End of smoking", watch_probe: "Core probe", watch_timer: "Timer",
+      no_probe: "probe not connected", off_after: "Switch the unit off when time is up",
+      timer_wait: (h) => `Timer ${h} h starts after drying`,
+      timer_off_msg: "The set time is up — the smokehouse has been switched off.",
+      timer_note: "The timer runs on this display — keep the dashboard open.",
       dry: "Dry before smoking", dry_hint: "chamber at 70 % of target, no smoke", dry_row: "Drying",
       dry_box: (tc, mm) => `DRYING — chamber at ${tc} °C, keep the door ajar, ${mm} left`,
       dry_start_title: "DRYING MODE", dry_start_msg: "Keep the smokehouse door slightly open — the meat is drying now.",
@@ -83,6 +88,11 @@
       pasteur_run: (mm) => `drží se… zbývá ${mm}`, pasteur_done: "hotovo — bezpečně prohřáto",
       kindling: (mm) => `Rozpalování štěpky — dmychadlo 100 %, zbývá ${mm}`,
       eta: "Odhad dokončení", eta_na: "počítám…", timer: (mm) => `Časovač: zbývá ${mm}`,
+      watch: "Konec uzení", watch_probe: "Sonda v jádře", watch_timer: "Časovač",
+      no_probe: "sonda není zapojena", off_after: "Po uplynutí vypnout udírnu",
+      timer_wait: (h) => `Časovač ${h} h se spustí po dosušení`,
+      timer_off_msg: "Nastavený čas uplynul — udírna je vypnutá.",
+      timer_note: "Časovač běží na tomto displeji — nech dashboard otevřený.",
       dry: "Sušení před uzením", dry_hint: "komora na 70 % cíle, bez kouře", dry_row: "Sušení",
       dry_box: (tc, mm) => `SUŠENÍ — komora na ${tc} °C, dvířka pootevřená, zbývá ${mm}`,
       dry_start_title: "REŽIM SUŠENÍ", dry_start_msg: "Nech dvířka udírny pootevřená — maso se teď osouší.",
@@ -119,6 +129,11 @@
       pasteur_run: (mm) => `hält… noch ${mm}`, pasteur_done: "fertig — sicher durcherhitzt",
       kindling: (mm) => `Entfachen — Pumpe 100 %, noch ${mm}`,
       eta: "Voraussichtlich fertig", eta_na: "berechne…", timer: (mm) => `Timer: noch ${mm}`,
+      watch: "Ende des Räucherns", watch_probe: "Kernfühler", watch_timer: "Timer",
+      no_probe: "Fühler nicht verbunden", off_after: "Nach Ablauf die Einheit ausschalten",
+      timer_wait: (h) => `Timer ${h} h startet nach dem Trocknen`,
+      timer_off_msg: "Die Zeit ist um — der Räucherofen wurde ausgeschaltet.",
+      timer_note: "Der Timer läuft auf diesem Display — Dashboard offen lassen.",
       dry: "Trocknen vor dem Räuchern", dry_hint: "Kammer auf 70 % des Ziels, ohne Rauch", dry_row: "Trocknen",
       dry_box: (tc, mm) => `TROCKNEN — Kammer auf ${tc} °C, Tür einen Spalt offen, noch ${mm}`,
       dry_start_title: "TROCKNUNGSMODUS", dry_start_msg: "Tür einen Spalt offen lassen — das Fleisch trocknet jetzt.",
@@ -155,6 +170,11 @@
       pasteur_run: (mm) => `en cours… reste ${mm}`, pasteur_done: "terminé — cuisson sûre",
       kindling: (mm) => `Allumage — compresseur 100 %, reste ${mm}`,
       eta: "Fin estimée", eta_na: "calcul…", timer: (mm) => `Minuterie : reste ${mm}`,
+      watch: "Fin du fumage", watch_probe: "Sonde à cœur", watch_timer: "Minuterie",
+      no_probe: "sonde non connectée", off_after: "Éteindre l'unité à la fin",
+      timer_wait: (h) => `La minuterie ${h} h démarre après le séchage`,
+      timer_off_msg: "Temps écoulé — le fumoir a été éteint.",
+      timer_note: "La minuterie tourne sur cet écran — gardez le tableau de bord ouvert.",
       dry: "Séchage avant fumage", dry_hint: "chambre à 70 % de la cible, sans fumée", dry_row: "Séchage",
       dry_box: (tc, mm) => `SÉCHAGE — chambre à ${tc} °C, porte entrouverte, reste ${mm}`,
       dry_start_title: "MODE SÉCHAGE", dry_start_msg: "Laissez la porte entrouverte — la viande sèche.",
@@ -324,7 +344,7 @@
 
     /* ---------- alerts ---------- */
 
-    _fireAlert(type) {
+    _fireAlert(type, msgKey) {
       if (this._alert && this._alert.type === type) return;
       const map = {
         done:      { title: "done_title",      msg: "done_msg",      voice: "v_done",      cls: "ok" },
@@ -334,7 +354,7 @@
         dry_start: { title: "dry_start_title", msg: "dry_start_msg", voice: "v_dry_start", cls: "ok", once: true },
         dry_end:   { title: "dry_end_title",   msg: "dry_end_msg",   voice: "v_dry_end",   cls: "ok" },
       };
-      this._alert = { type, ...map[type], firedAt: Date.now(), lastRing: 0 };
+      this._alert = { type, ...map[type], ...(msgKey ? { msg: msgKey } : {}), firedAt: Date.now(), lastRing: 0 };
       this._renderAlert();
       this._ring();
     }
@@ -397,6 +417,7 @@
         } else {
           this._call("number", "set_value", "number:fan", { value: s.fanAfter });
         }
+        if (s.timerMin && !s.timerEnd) s.timerEnd = now + s.timerMin * 60000;
         this._saveSession(s);
         this._fireAlert("dry_end");
       }
@@ -408,11 +429,12 @@
         this._saveSession(s);
       }
 
-      // cold-smoke timer
+      // smoking timer (cold profiles, or warm smoking without a probe)
       if (s.timerEnd && now >= s.timerEnd && !s.timerDone) {
         s.timerDone = true;
         this._saveSession(s);
-        this._fireAlert("timer");
+        if (s.offAfter) this._call("switch", "turn_off", "switch:power");
+        this._fireAlert("timer", s.offAfter ? "timer_off_msg" : null);
       }
 
       // pasteurization watchdog
@@ -540,6 +562,12 @@
                box-shadow: 0 18px 60px rgba(0,0,0,0.45); text-align: left; }
         .wiz h2 { margin: 0; font-size: 1rem; letter-spacing: 0.04em; display: flex; justify-content: space-between; align-items: center; }
         .steps { display: flex; gap: 5px; }
+        .seg { display: flex; gap: 4px; }
+        .seg button { font-family: inherit; font-size: 0.72rem; font-weight: 700; padding: 7px 10px;
+                      border-radius: 9px; border: 1px solid var(--divider-color); background: none;
+                      color: var(--secondary-text-color); cursor: pointer; white-space: nowrap; }
+        .seg button.sel { background: var(--primary-color); border-color: var(--primary-color);
+                          color: var(--text-primary-color, #fff); }
         .dot { width: 20px; height: 20px; border-radius: 50%; font-size: 0.7rem; font-weight: 700;
                display: flex; align-items: center; justify-content: center;
                background: var(--secondary-background-color); color: var(--secondary-text-color); }
@@ -770,11 +798,14 @@
         kin.innerHTML = t("kindling", fmtMin(s.kindleUntil - now));
       } else kin.classList.add("hidden");
 
-      /* cold timer box */
+      /* smoking timer box */
       const tb = S.getElementById("c-timerbox");
       if (s.timerEnd && !s.timerDone) {
         tb.classList.remove("hidden");
         tb.innerHTML = t("timer", fmtMin(s.timerEnd - now));
+      } else if (s.timerMin && !s.timerEnd && s.dryUntil) {
+        tb.classList.remove("hidden");
+        tb.innerHTML = t("timer_wait", (s.timerMin / 60).toLocaleString(this._hass.language));
       } else tb.classList.add("hidden");
 
       /* ETA */
@@ -794,8 +825,11 @@
       const def = PROFILES[2]; // pork pre-selected
       this._wiz = {
         step: 1, profile: def.id, chamber: def.chamber, core: def.core,
-        fan: def.fan, deltaT: false, kindle: true, durH: 6,
+        fan: def.fan, deltaT: false, kindle: true, durH: def.durH,
         dry: false, dryMin: 45,
+        // without a plugged-in probe the end of smoking is watched by a timer
+        watch: this._num("sensor:probe1") != null ? "probe" : "timer",
+        offAfter: true,
       };
       this._renderWizard();
     }
@@ -832,31 +866,43 @@
           </div>`;
       } else if (w.step === 2) {
         const req = w.core ? this._pastMinutes(w.core) : null;
+        const probeOk = this._num("sensor:probe1") != null;
+        const lang = this._hass.language;
+        const durationRow = `
+          <div class="set">
+            <div><div class="k">${t("duration")}</div><div class="h">${prof.cold ? t("dur_hint") : prof.hours}</div></div>
+            <div class="stp"><button data-a="durH:-0.5">−</button><b>${w.durH.toLocaleString(lang)} h</b><button data-a="durH:0.5">+</button></div>
+          </div>`;
         body = `
           <h3>${t("step2")} <small style="color:var(--secondary-text-color);font-weight:400">· ${this._pname(w.profile)}</small></h3>
           <div class="set">
             <div><div class="k">${t("chamber_t")}</div><div class="h">${prof.range[0]}–${prof.range[1]} °C</div></div>
             <div class="stp"><button data-a="chamber:-1">−</button><b>${w.chamber} °C</b><button data-a="chamber:1">+</button></div>
           </div>
-          ${prof.cold ? `
+          ${prof.cold ? durationRow : `
           <div class="set">
-            <div><div class="k">${t("duration")}</div><div class="h">${t("dur_hint")}</div></div>
-            <div class="stp"><button data-a="durH:-1">−</button><b>${w.durH} h</b><button data-a="durH:1">+</button></div>
-          </div>` : `
+            <div><div class="k">${t("watch")}</div><div class="h">${probeOk ? "" : t("no_probe")}</div></div>
+            <div class="seg">
+              <button class="${w.watch === "probe" ? "sel" : ""}" data-a="watch:probe">${t("watch_probe")}</button>
+              <button class="${w.watch === "timer" ? "sel" : ""}" data-a="watch:timer">${t("watch_timer")}</button>
+            </div>
+          </div>
+          ${w.watch === "probe" ? `
           <div class="set">
             <div><div class="k">${t("core_t")}</div>
               <div class="h">${w.core ? (req ? t("pasteur_hint", w.core, req) : t("pasteur_none")) : "—"}</div></div>
             <div class="stp"><button data-a="core:-1">−</button><b>${w.core} °C</b><button data-a="core:1">+</button></div>
-          </div>`}
+          </div>` : durationRow}`}
           <div class="set">
             <div><div class="k">${t("fan_t")}</div><div class="h">0–150 %</div></div>
             <div class="stp"><button data-a="fan:-5">−</button><b>${w.fan} %</b><button data-a="fan:5">+</button></div>
           </div>
           ${prof.cold ? "" : `
+          ${w.watch === "probe" ? `
           <div class="set">
             <div><div class="k">${t("delta")}</div><div class="h">${t("delta_hint")}</div></div>
             <button class="tgl ${w.deltaT ? "on" : ""}" data-a="deltaT" aria-label="${t("delta")}"></button>
-          </div>
+          </div>` : ""}
           <div class="set">
             <div><div class="k">${t("dry")}</div><div class="h">${t("dry_hint")}</div></div>
             <button class="tgl ${w.dry ? "on" : ""}" data-a="dry" aria-label="${t("dry")}"></button>
@@ -868,23 +914,26 @@
           </div>` : ""}`}
           <div class="tipbox">${t("tip", prof.hours)}</div>`;
       } else {
-        const req = !prof.cold && w.core ? this._pastMinutes(w.core) : null;
+        const timerMode = prof.cold || w.watch === "timer";
+        const req = !timerMode && w.core ? this._pastMinutes(w.core) : null;
+        const lang = this._hass.language;
         body = `
           <h3>${t("step3")}</h3>
           <div class="sum">
             <div class="row"><span>${t("profile")}</span><b>${this._pname(w.profile)}</b></div>
             <div class="row"><span>${t("chamber_t")}</span><b>${w.chamber} °C</b></div>
-            ${prof.cold
-              ? `<div class="row"><span>${t("duration")}</span><b>${w.durH} h</b></div>`
+            ${timerMode
+              ? `<div class="row"><span>${t("duration")}</span><b>${w.durH.toLocaleString(lang)} h</b></div>`
               : `<div class="row"><span>${t("core_t")}</span><b>${w.core} °C${req ? ` + ${req} min` : ""}</b></div>`}
             ${!prof.cold && w.dry ? `<div class="row"><span>${t("dry_row")}</span><b>${w.dryMin} min · ${Math.round(w.chamber * 0.7)} °C</b></div>` : ""}
             <div class="row"><span>${t("fan_t")}</span><b>${w.fan} %</b></div>
-            <div class="row"><span>${t("auto_off")}</span><b>${prof.cold ? t("no") : t("yes")}</b></div>
+            <div class="row"><span>${t("auto_off")}</span><b>${timerMode ? (w.offAfter ? t("yes") : t("no")) : t("yes")}</b></div>
           </div>
           <div class="opt"><span>${t("kindle")}</span><button class="tgl ${w.kindle ? "on" : ""}" data-a="kindle" aria-label="${t("kindle")}"></button></div>
+          ${timerMode ? `<div class="opt"><span>${t("off_after")}</span><button class="tgl ${w.offAfter ? "on" : ""}" data-a="offAfter" aria-label="${t("off_after")}"></button></div>` : ""}
           <div class="opt"><span>${t("sound")} / ${t("voice")}</span>
             <button class="btn link" data-a="test" style="margin-left:auto;flex:none">${t("test")}</button></div>
-          <div class="note">${t("start_note")}</div>`;
+          <div class="note">${t("start_note")}${timerMode ? " " + t("timer_note") : ""}</div>`;
       }
 
       const nav = w.step === 3
@@ -908,7 +957,7 @@
         if (!el) return;
         if (el.dataset.p) {
           const p = PROFILES.find((x) => x.id === el.dataset.p);
-          Object.assign(w, { profile: p.id, chamber: p.chamber, core: p.core, fan: p.fan, durH: p.durH || 6, deltaT: false });
+          Object.assign(w, { profile: p.id, chamber: p.chamber, core: p.core, fan: p.fan, durH: p.durH || 4, deltaT: false });
           this._renderWizard();
           return;
         }
@@ -918,14 +967,16 @@
         if (act === "cancel") return this._closeWizard();
         if (act === "back") { w.step -= 1; return this._renderWizard(); }
         if (act === "next") { w.step += 1; return this._renderWizard(); }
+        if (act === "watch") { w.watch = argS; this._renderWizard(); return; }
         if (act === "chamber") w.chamber = Math.min(145, Math.max(15, w.chamber + arg));
         if (act === "core") w.core = Math.min(95, Math.max(45, (w.core ?? 63) + arg));
         if (act === "fan") w.fan = Math.min(150, Math.max(0, w.fan + arg));
-        if (act === "durH") w.durH = Math.min(24, Math.max(1, w.durH + arg));
+        if (act === "durH") w.durH = Math.min(24, Math.max(0.5, w.durH + arg));
         if (act === "dryMin") w.dryMin = Math.min(60, Math.max(30, w.dryMin + arg));
         if (act === "deltaT") w.deltaT = !w.deltaT;
         if (act === "dry") w.dry = !w.dry;
         if (act === "kindle") w.kindle = !w.kindle;
+        if (act === "offAfter") w.offAfter = !w.offAfter;
         if (act === "test") { this._ensureAudio(); this._gong(); setTimeout(() => this._speak(this._t("v_done")), 1400); return; }
         if (act === "start") return this._startSmoking();
         this._renderWizard();
@@ -938,29 +989,34 @@
       const w = this._wiz;
       const prof = PROFILES.find((p) => p.id === w.profile);
       const dry = !prof.cold && w.dry;
+      // cold profiles, and warm smoking without a plugged-in core probe,
+      // are watched by a timer instead of the core temperature
+      const timerMode = prof.cold || w.watch === "timer";
       this._ensureAudio();
 
       const session = {
         profileId: w.profile,
         startedAt: Date.now(),
-        coreTarget: prof.cold ? null : w.core,
+        coreTarget: timerMode ? null : w.core,
         pastSince: null, pastDone: false,
         kindleUntil: !dry && w.kindle ? Date.now() + 10 * 60000 : null,
         fanAfter: w.fan,
-        timerEnd: prof.cold ? Date.now() + w.durH * 3600000 : null,
+        timerMin: timerMode ? w.durH * 60 : null,
+        timerEnd: timerMode && !dry ? Date.now() + w.durH * 3600000 : null,
         timerDone: false,
+        offAfter: timerMode ? w.offAfter : false,
         // drying phase: 70 % of the chamber target, no smoke, door ajar
         dryUntil: dry ? Date.now() + w.dryMin * 60000 : null,
         fullChamber: w.chamber,
         dryKindle: dry ? w.kindle : false,
-        deltaTAfter: dry ? w.deltaT : false,
+        deltaTAfter: dry && !timerMode ? w.deltaT : false,
       };
 
       try {
         await this._call("number", "set_value", "number:chamber_target", {
           value: dry ? Math.max(15, Math.round(w.chamber * 0.7)) : w.chamber,
         });
-        if (!prof.cold) {
+        if (!timerMode) {
           await this._call("number", "set_value", "number:probe1_target", { value: w.core });
           await this._call("switch", "turn_on", "switch:probe1_target_enabled");
           await this._call("switch", !dry && w.deltaT ? "turn_on" : "turn_off", "switch:delta_t");

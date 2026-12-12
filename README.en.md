@@ -42,13 +42,22 @@ sounds: true          # chime on this device
 voice: true           # spoken announcement (cs/en/de/fr)
 ```
 
-| Wizard – what are you smoking | Recommended values | Summary & start |
+| Step 1 · What are you smoking? | Step 2 · Recommended values | Step 3 · Summary & start |
 | --- | --- | --- |
-| ![Step 1](docs/wizard-step1.png) | ![Step 2](docs/wizard-step2.png) | ![Step 3](docs/wizard-step3.png) |
+| ![Profile selection](docs/wizard-step1.png) | ![Recommended values](docs/wizard-step2.png) | ![Summary and start](docs/wizard-step3.png) |
+
+*Step 1: six profiles from the manufacturer's manual (cold smoking marked)
+plus custom settings. Step 2: pre-filled values and the end-of-smoking
+choice — **core probe** or **timer** (pre-selected automatically when no
+probe is plugged in) — plus the drying mode. Step 3: summary, chip
+kindling, auto power-off for the timer and a sound test.*
 
 | Light theme | Dark theme |
 | --- | --- |
-| ![Card](docs/card-idle.png) | ![Card dark](docs/card-dark.png) |
+| ![Card in the light theme](docs/card-idle.png) | ![Card in the dark theme](docs/card-dark.png) |
+
+*The card at rest. Tapping a value opens the detail dialog — a history
+graph for temperatures, a slider for the air pump and the chamber target.*
 
 What it does:
 
@@ -59,6 +68,10 @@ What it does:
   heater off and use a timer instead), recommended chamber/core/air-pump
   values, delta‑T option and an optional chip-kindling phase
   (air pump 100 % for 10 minutes, then back to the profile value)
+- **Probe or timer finish** — without a plugged-in core probe (small fish,
+  cheese…) a timer (0.5–24 h) watches the end of smoking and can switch the
+  unit off when the time is up; with drying enabled the timer starts after
+  the drying phase
 - **Drying mode** — optional pre-smoke phase (30–60 min) at 70 % of the
   chamber target with the air pump off; the card reminds you to keep the door
   ajar and, when drying ends, starts the smoke and tells you to close the
