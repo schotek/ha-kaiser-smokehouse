@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Unité de contrôle du fumoir Kaiser",
+        "description": "Saisissez l'adresse IP de l'unité de contrôle — celle utilisée pour ouvrir sa page web.",
+        "data": {
+          "host": "Adresse IP"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de se connecter à l'unité. Vérifiez l'adresse IP et que l'unité est allumée."
+    },
+    "abort": {
+      "already_configured": "Cette unité est déjà configurée."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "chamber_temperature": { "name": "Température de la chambre" },
+      "probe1": { "name": "Sonde à viande 1" },
+      "probe2": { "name": "Sonde à viande 2" },
+      "fan": { "name": "Compresseur d'air" }
+    },
+    "binary_sensor": {
+      "heating": { "name": "Chauffage" }
+    },
+    "switch": {
+      "power": { "name": "Alimentation" },
+      "probe1_target_enabled": { "name": "Arrêt auto à la température à cœur" },
+      "delta_t": { "name": "Mode delta T" }
+    },
+    "number": {
+      "chamber_target": { "name": "Consigne de chambre" },
+      "probe1_target": { "name": "Consigne à cœur" },
+      "fan": { "name": "Puissance du compresseur" }
+    }
+  }
+}

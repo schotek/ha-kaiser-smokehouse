@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kaiser smokehouse control unit",
+        "description": "Enter the IP address of the control unit — the same address you use to open its web page.",
+        "data": {
+          "host": "IP address"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the unit. Check the IP address and that the unit is powered on."
+    },
+    "abort": {
+      "already_configured": "This unit is already configured."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "chamber_temperature": { "name": "Chamber temperature" },
+      "probe1": { "name": "Meat probe 1" },
+      "probe2": { "name": "Meat probe 2" },
+      "fan": { "name": "Air pump" }
+    },
+    "binary_sensor": {
+      "heating": { "name": "Heating" }
+    },
+    "switch": {
+      "power": { "name": "Power" },
+      "probe1_target_enabled": { "name": "Auto shutoff at core target" },
+      "delta_t": { "name": "Delta T mode" }
+    },
+    "number": {
+      "chamber_target": { "name": "Chamber target" },
+      "probe1_target": { "name": "Core target" },
+      "fan": { "name": "Air pump level" }
+    }
+  }
+}

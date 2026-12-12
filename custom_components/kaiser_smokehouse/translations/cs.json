@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Řídicí jednotka udírny Kaiser",
+        "description": "Zadej IP adresu řídicí jednotky — stejnou, na které otevíráš její webovou stránku.",
+        "data": {
+          "host": "IP adresa"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "K jednotce se nejde připojit. Zkontroluj IP adresu a že je jednotka zapnutá."
+    },
+    "abort": {
+      "already_configured": "Tato jednotka už je nastavená."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "chamber_temperature": { "name": "Teplota komory" },
+      "probe1": { "name": "Vpichová sonda 1" },
+      "probe2": { "name": "Vpichová sonda 2" },
+      "fan": { "name": "Dmychadlo" }
+    },
+    "binary_sensor": {
+      "heating": { "name": "Topení" }
+    },
+    "switch": {
+      "power": { "name": "Napájení" },
+      "probe1_target_enabled": { "name": "Auto-vypnutí při dosažení jádra" },
+      "delta_t": { "name": "Režim delta T" }
+    },
+    "number": {
+      "chamber_target": { "name": "Cílová teplota komory" },
+      "probe1_target": { "name": "Cílová teplota jádra" },
+      "fan": { "name": "Výkon dmychadla" }
+    }
+  }
+}

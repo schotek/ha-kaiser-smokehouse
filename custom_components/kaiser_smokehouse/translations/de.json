@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kaiser Räucherofen-Steuereinheit",
+        "description": "IP-Adresse der Steuereinheit eingeben — dieselbe Adresse, unter der ihre Webseite erreichbar ist.",
+        "data": {
+          "host": "IP-Adresse"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zur Einheit nicht möglich. IP-Adresse prüfen und ob die Einheit eingeschaltet ist."
+    },
+    "abort": {
+      "already_configured": "Diese Einheit ist bereits eingerichtet."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "chamber_temperature": { "name": "Kammertemperatur" },
+      "probe1": { "name": "Einstechfühler 1" },
+      "probe2": { "name": "Einstechfühler 2" },
+      "fan": { "name": "Luftkompressor" }
+    },
+    "binary_sensor": {
+      "heating": { "name": "Heizung" }
+    },
+    "switch": {
+      "power": { "name": "Betrieb" },
+      "probe1_target_enabled": { "name": "Auto-Abschaltung bei Kerntemperatur" },
+      "delta_t": { "name": "Delta-T-Modus" }
+    },
+    "number": {
+      "chamber_target": { "name": "Soll-Kammertemperatur" },
+      "probe1_target": { "name": "Soll-Kerntemperatur" },
+      "fan": { "name": "Kompressorleistung" }
+    }
+  }
+}
