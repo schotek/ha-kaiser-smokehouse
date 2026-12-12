@@ -4,7 +4,7 @@
  * full-screen alerts with chime + voice. No build step, no dependencies.
  */
 (() => {
-  const CARD_VERSION = "0.2.0";
+  const CARD_VERSION = "0.3.0";
 
   // Core temperature → minimum holding time (minutes). From the manual.
   const PASTEURIZATION = [
@@ -47,6 +47,12 @@
       pasteur_run: (mm) => `holding… ${mm} remaining`, pasteur_done: "done — safe to eat",
       kindling: (mm) => `Kindling — air pump 100 %, ${mm} left`,
       eta: "Estimated finish", eta_na: "estimating…", timer: (mm) => `Timer: ${mm} remaining`,
+      dry: "Dry before smoking", dry_hint: "chamber at 70 % of target, no smoke", dry_row: "Drying",
+      dry_box: (tc, mm) => `DRYING — chamber at ${tc} °C, keep the door ajar, ${mm} left`,
+      dry_start_title: "DRYING MODE", dry_start_msg: "Keep the smokehouse door slightly open — the meat is drying now.",
+      dry_end_title: "CLOSE THE SMOKEHOUSE", dry_end_msg: "Drying finished — the air pump and smoke are starting.",
+      v_dry_start: "Drying mode. Keep the door slightly open.",
+      v_dry_end: "Drying finished. Please close the smokehouse.",
       done_title: "SMOKING FINISHED", done_msg: "Core target reached and held for the required time.",
       timer_title: "TIMER FINISHED", timer_msg: "The set smoking time is over.",
       unit_off_title: "UNIT SWITCHED OFF", unit_off_msg: "The unit reached the core target and switched off.",
@@ -77,6 +83,12 @@
       pasteur_run: (mm) => `drží se… zbývá ${mm}`, pasteur_done: "hotovo — bezpečně prohřáto",
       kindling: (mm) => `Rozpalování štěpky — dmychadlo 100 %, zbývá ${mm}`,
       eta: "Odhad dokončení", eta_na: "počítám…", timer: (mm) => `Časovač: zbývá ${mm}`,
+      dry: "Sušení před uzením", dry_hint: "komora na 70 % cíle, bez kouře", dry_row: "Sušení",
+      dry_box: (tc, mm) => `SUŠENÍ — komora na ${tc} °C, dvířka pootevřená, zbývá ${mm}`,
+      dry_start_title: "REŽIM SUŠENÍ", dry_start_msg: "Nech dvířka udírny pootevřená — maso se teď osouší.",
+      dry_end_title: "ZAVŘI UDÍRNU", dry_end_msg: "Sušení dokončeno — spouštím dmychadlo a kouř.",
+      v_dry_start: "Režim sušení. Nech dvířka pootevřená.",
+      v_dry_end: "Sušení dokončeno. Zavři prosím udírnu.",
       done_title: "UZENÍ DOKONČENO", done_msg: "Jádro dosáhlo cíle a drželo ho po požadovanou dobu.",
       timer_title: "ČASOVAČ DOBĚHL", timer_msg: "Nastavený čas uzení uplynul.",
       unit_off_title: "JEDNOTKA VYPNULA", unit_off_msg: "Jednotka dosáhla cíle v jádře a vypnula se.",
@@ -107,6 +119,12 @@
       pasteur_run: (mm) => `hält… noch ${mm}`, pasteur_done: "fertig — sicher durcherhitzt",
       kindling: (mm) => `Entfachen — Pumpe 100 %, noch ${mm}`,
       eta: "Voraussichtlich fertig", eta_na: "berechne…", timer: (mm) => `Timer: noch ${mm}`,
+      dry: "Trocknen vor dem Räuchern", dry_hint: "Kammer auf 70 % des Ziels, ohne Rauch", dry_row: "Trocknen",
+      dry_box: (tc, mm) => `TROCKNEN — Kammer auf ${tc} °C, Tür einen Spalt offen, noch ${mm}`,
+      dry_start_title: "TROCKNUNGSMODUS", dry_start_msg: "Tür einen Spalt offen lassen — das Fleisch trocknet jetzt.",
+      dry_end_title: "RÄUCHEROFEN SCHLIESSEN", dry_end_msg: "Trocknen fertig — Pumpe und Rauch starten.",
+      v_dry_start: "Trocknungsmodus. Tür einen Spalt offen lassen.",
+      v_dry_end: "Trocknen fertig. Bitte den Räucherofen schließen.",
       done_title: "RÄUCHERN FERTIG", done_msg: "Kernziel erreicht und gehalten.",
       timer_title: "TIMER ABGELAUFEN", timer_msg: "Die eingestellte Zeit ist um.",
       unit_off_title: "EINHEIT AUS", unit_off_msg: "Kernziel erreicht, Einheit hat abgeschaltet.",
@@ -137,6 +155,12 @@
       pasteur_run: (mm) => `en cours… reste ${mm}`, pasteur_done: "terminé — cuisson sûre",
       kindling: (mm) => `Allumage — compresseur 100 %, reste ${mm}`,
       eta: "Fin estimée", eta_na: "calcul…", timer: (mm) => `Minuterie : reste ${mm}`,
+      dry: "Séchage avant fumage", dry_hint: "chambre à 70 % de la cible, sans fumée", dry_row: "Séchage",
+      dry_box: (tc, mm) => `SÉCHAGE — chambre à ${tc} °C, porte entrouverte, reste ${mm}`,
+      dry_start_title: "MODE SÉCHAGE", dry_start_msg: "Laissez la porte entrouverte — la viande sèche.",
+      dry_end_title: "FERMEZ LE FUMOIR", dry_end_msg: "Séchage terminé — compresseur et fumée démarrent.",
+      v_dry_start: "Mode séchage. Laissez la porte entrouverte.",
+      v_dry_end: "Séchage terminé. Fermez le fumoir.",
       done_title: "FUMAGE TERMINÉ", done_msg: "Cible à cœur atteinte et maintenue.",
       timer_title: "MINUTERIE FINIE", timer_msg: "Le temps réglé est écoulé.",
       unit_off_title: "UNITÉ ÉTEINTE", unit_off_msg: "Cible atteinte, l'unité s'est éteinte.",
@@ -294,10 +318,12 @@
     _fireAlert(type) {
       if (this._alert && this._alert.type === type) return;
       const map = {
-        done:    { title: "done_title",     msg: "done_msg",     voice: "v_done",  cls: "ok" },
-        timer:   { title: "timer_title",    msg: "timer_msg",    voice: "v_timer", cls: "ok" },
-        unitoff: { title: "unit_off_title", msg: "unit_off_msg", voice: "v_off",   cls: "ok" },
-        conn:    { title: "conn_title",     msg: "conn_msg",     voice: "v_conn",  cls: "err" },
+        done:      { title: "done_title",      msg: "done_msg",      voice: "v_done",      cls: "ok" },
+        timer:     { title: "timer_title",     msg: "timer_msg",     voice: "v_timer",     cls: "ok" },
+        unitoff:   { title: "unit_off_title",  msg: "unit_off_msg",  voice: "v_off",       cls: "ok" },
+        conn:      { title: "conn_title",      msg: "conn_msg",      voice: "v_conn",      cls: "err" },
+        dry_start: { title: "dry_start_title", msg: "dry_start_msg", voice: "v_dry_start", cls: "ok", once: true },
+        dry_end:   { title: "dry_end_title",   msg: "dry_end_msg",   voice: "v_dry_end",   cls: "ok" },
       };
       this._alert = { type, ...map[type], firedAt: Date.now(), lastRing: 0 };
       this._renderAlert();
@@ -347,9 +373,24 @@
       const now = Date.now();
 
       // repeat alert sound every 30 s until confirmed
-      if (this._alert && now - this._alert.lastRing > 30000) this._ring();
+      if (this._alert && !this._alert.once && now - this._alert.lastRing > 30000) this._ring();
 
       if (!s) { this._updateDyn(); return; }
+
+      // drying phase end: raise to full target, start smoke, tell the user
+      if (s.dryUntil && now >= s.dryUntil) {
+        s.dryUntil = null;
+        this._call("number", "set_value", "number:chamber_target", { value: s.fullChamber });
+        if (s.deltaTAfter) this._call("switch", "turn_on", "switch:delta_t");
+        if (s.dryKindle) {
+          s.kindleUntil = now + 10 * 60000;
+          this._call("number", "set_value", "number:fan", { value: 100 });
+        } else {
+          this._call("number", "set_value", "number:fan", { value: s.fanAfter });
+        }
+        this._saveSession(s);
+        this._fireAlert("dry_end");
+      }
 
       // kindling phase end
       if (s.kindleUntil && now >= s.kindleUntil) {
@@ -548,6 +589,7 @@
               <div class="track"><div class="fill amber" id="c-core-fill"></div></div>
             </div>
           </div>
+          <div class="box hidden" id="c-dry"></div>
           <div class="box hidden" id="c-past"></div>
           <div class="box hidden" id="c-kindle"></div>
           <div class="box okb hidden" id="c-timerbox"></div>
@@ -678,6 +720,13 @@
         .map(([c, cls]) => `<span class="chip ${cls}">${c}</span>`)
         .join("");
 
+      /* drying box */
+      const dryBox = S.getElementById("c-dry");
+      if (s.dryUntil && s.dryUntil > now) {
+        dryBox.classList.remove("hidden");
+        dryBox.innerHTML = t("dry_box", Math.round(s.fullChamber * 0.7), fmtMin(s.dryUntil - now));
+      } else dryBox.classList.add("hidden");
+
       /* pasteurization box */
       const past = S.getElementById("c-past");
       if (s.coreTarget) {
@@ -731,6 +780,7 @@
       this._wiz = {
         step: 1, profile: def.id, chamber: def.chamber, core: def.core,
         fan: def.fan, deltaT: false, kindle: true, durH: 6,
+        dry: false, dryMin: 45,
       };
       this._renderWizard();
     }
@@ -791,7 +841,16 @@
           <div class="set">
             <div><div class="k">${t("delta")}</div><div class="h">${t("delta_hint")}</div></div>
             <button class="tgl ${w.deltaT ? "on" : ""}" data-a="deltaT" aria-label="${t("delta")}"></button>
-          </div>`}
+          </div>
+          <div class="set">
+            <div><div class="k">${t("dry")}</div><div class="h">${t("dry_hint")}</div></div>
+            <button class="tgl ${w.dry ? "on" : ""}" data-a="dry" aria-label="${t("dry")}"></button>
+          </div>
+          ${w.dry ? `
+          <div class="set">
+            <div><div class="k">${t("dry_row")}</div><div class="h">30–60 min</div></div>
+            <div class="stp"><button data-a="dryMin:-15">−</button><b>${w.dryMin} min</b><button data-a="dryMin:15">+</button></div>
+          </div>` : ""}`}
           <div class="tipbox">${t("tip", prof.hours)}</div>`;
       } else {
         const req = !prof.cold && w.core ? this._pastMinutes(w.core) : null;
@@ -803,6 +862,7 @@
             ${prof.cold
               ? `<div class="row"><span>${t("duration")}</span><b>${w.durH} h</b></div>`
               : `<div class="row"><span>${t("core_t")}</span><b>${w.core} °C${req ? ` + ${req} min` : ""}</b></div>`}
+            ${!prof.cold && w.dry ? `<div class="row"><span>${t("dry_row")}</span><b>${w.dryMin} min · ${Math.round(w.chamber * 0.7)} °C</b></div>` : ""}
             <div class="row"><span>${t("fan_t")}</span><b>${w.fan} %</b></div>
             <div class="row"><span>${t("auto_off")}</span><b>${prof.cold ? t("no") : t("yes")}</b></div>
           </div>
@@ -847,7 +907,9 @@
         if (act === "core") w.core = Math.min(95, Math.max(45, (w.core ?? 63) + arg));
         if (act === "fan") w.fan = Math.min(150, Math.max(0, w.fan + arg));
         if (act === "durH") w.durH = Math.min(24, Math.max(1, w.durH + arg));
+        if (act === "dryMin") w.dryMin = Math.min(60, Math.max(30, w.dryMin + arg));
         if (act === "deltaT") w.deltaT = !w.deltaT;
+        if (act === "dry") w.dry = !w.dry;
         if (act === "kindle") w.kindle = !w.kindle;
         if (act === "test") { this._ensureAudio(); this._gong(); setTimeout(() => this._speak(this._t("v_done")), 1400); return; }
         if (act === "start") return this._startSmoking();
@@ -860,6 +922,7 @@
     async _startSmoking() {
       const w = this._wiz;
       const prof = PROFILES.find((p) => p.id === w.profile);
+      const dry = !prof.cold && w.dry;
       this._ensureAudio();
 
       const session = {
@@ -867,23 +930,32 @@
         startedAt: Date.now(),
         coreTarget: prof.cold ? null : w.core,
         pastSince: null, pastDone: false,
-        kindleUntil: w.kindle ? Date.now() + 10 * 60000 : null,
+        kindleUntil: !dry && w.kindle ? Date.now() + 10 * 60000 : null,
         fanAfter: w.fan,
         timerEnd: prof.cold ? Date.now() + w.durH * 3600000 : null,
         timerDone: false,
+        // drying phase: 70 % of the chamber target, no smoke, door ajar
+        dryUntil: dry ? Date.now() + w.dryMin * 60000 : null,
+        fullChamber: w.chamber,
+        dryKindle: dry ? w.kindle : false,
+        deltaTAfter: dry ? w.deltaT : false,
       };
 
       try {
-        await this._call("number", "set_value", "number:chamber_target", { value: w.chamber });
+        await this._call("number", "set_value", "number:chamber_target", {
+          value: dry ? Math.max(15, Math.round(w.chamber * 0.7)) : w.chamber,
+        });
         if (!prof.cold) {
           await this._call("number", "set_value", "number:probe1_target", { value: w.core });
           await this._call("switch", "turn_on", "switch:probe1_target_enabled");
-          await this._call("switch", w.deltaT ? "turn_on" : "turn_off", "switch:delta_t");
+          await this._call("switch", !dry && w.deltaT ? "turn_on" : "turn_off", "switch:delta_t");
         } else {
           await this._call("switch", "turn_off", "switch:probe1_target_enabled");
           await this._call("switch", "turn_off", "switch:delta_t");
         }
-        await this._call("number", "set_value", "number:fan", { value: w.kindle ? 100 : w.fan });
+        await this._call("number", "set_value", "number:fan", {
+          value: dry ? 0 : w.kindle ? 100 : w.fan,
+        });
         await this._call("switch", "turn_on", "switch:power");
       } catch (e) {
         console.warn("kaiser-smokehouse-card: start failed", e);
@@ -893,6 +965,7 @@
       this._saveSession(session);
       this._closeWizard();
       this._update();
+      if (dry) this._fireAlert("dry_start");
     }
   }
 

@@ -59,6 +59,10 @@ What it does:
   heater off and use a timer instead), recommended chamber/core/air-pump
   values, delta‑T option and an optional chip-kindling phase
   (air pump 100 % for 10 minutes, then back to the profile value)
+- **Drying mode** — optional pre-smoke phase (30–60 min) at 70 % of the
+  chamber target with the air pump off; the card reminds you to keep the door
+  ajar and, when drying ends, starts the smoke and tells you to close the
+  smokehouse
 - **Pasteurization watchdog** — once the core reaches the target it counts the
   required holding time (65 °C → 7 min · 63 → 15 · 60 → 35 · 58 → 120) and
   only then announces the smoking as done

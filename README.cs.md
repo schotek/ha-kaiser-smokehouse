@@ -38,7 +38,9 @@ device: <id zařízení>   # vybereš ve vizuálním editoru
 
 Co umí: živý stav (komora/sondy/dmychadlo, světlé i tmavé téma, cs/en/de/fr),
 **průvodce uzením** s profily z manuálu (studené profily nechají spirálu
-vypnutou), volitelné rozpálení štěpky (100 % na 10 min), **pasterizační
+vypnutou), **režim sušení** (30–60 min na 70 % cílové teploty bez kouře,
+s upozorněním na pootevřená dvířka a gongem „zavři udírnu" při startu kouře),
+volitelné rozpálení štěpky (100 % na 10 min), **pasterizační
 hlídku** (65 °C → 7 min · 63 → 15 · 60 → 35 · 58 → 120) a celoobrazovková
 upozornění s gongem a hlasem, opakovaná do potvrzení.
 
