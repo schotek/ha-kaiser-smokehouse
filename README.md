@@ -1,160 +1,152 @@
-# Kaiser Smokehouse for Home Assistant (unofficial)
+# Kaiser Smokehouse pro Home Assistant (neoficiální)
 
-Local Home Assistant integration for the **Kaiser smokehouse Wi-Fi control unit**
-(the 2024 controller sold with Kaiser smokehouses, also driving the SMOKEMEISTER
-smoke generator air pump).
+Lokální integrace **Wi‑Fi řídicí jednotky udíren Kaiser** (model 2024 — řídí
+topnou spirálu a vzduchový kompresor generátoru kouře SMOKEMEISTER) do Home
+Assistantu.
 
-> **Disclaimer:** This is an independent, community-made integration. It is not
-> affiliated with, endorsed by, or supported by the manufacturer. Use at your
-> own risk — you are controlling a heating appliance.
+> **Upozornění:** Nezávislá komunitní integrace, bez vazby na výrobce a bez
+> jeho podpory. Používáš na vlastní riziko — ovládáš topné zařízení.
 
-| Device in Home Assistant | The unit's own web UI |
+| Zařízení v Home Assistantu | Vlastní web jednotky |
 | --- | --- |
-| ![Device page in Home Assistant](docs/device-page.jpg) | ![Control unit web interface](docs/unit-web-ui.jpg) |
+| ![Zařízení v HA](docs/device-page.jpg) | ![Web jednotky](docs/unit-web-ui.jpg) |
 
-## Features
+## Funkce
 
-- Fully **local polling** of the control unit (no cloud, no account)
-- Chamber temperature, two meat probes, air pump level, heating state
-- Set chamber target (15–145 °C), core target (45–95 °C) and air pump level
-- Switch the unit on/off, toggle auto-shutoff at core target, toggle delta‑T mode
-- Config flow — set up from the UI with just the unit's IP address
+- Čistě **lokální** komunikace (žádný cloud, žádný účet)
+- Teplota komory, dvě vpichové sondy, dmychadlo, stav topení
+- Nastavení cíle komory (15–145 °C), cíle v jádře (45–95 °C) a výkonu dmychadla
+- Zapnutí/vypnutí, auto‑vypnutí při dosažení jádra, režim delta‑T
+- Nastavení z UI (config flow) — stačí IP adresa jednotky
+- **Přibalená Lovelace karta** s průvodcem uzením — viz níže
 
-- **Bundled Lovelace card** with a guided smoking wizard, pasteurization
-  watchdog and full-screen alerts — see below
+### Plán
 
-### Roadmap
+- [ ] Chybové stavy (přehřátí, porucha čidla) jako eventy
+- [ ] Automatické vyhledání jednotky v síti
 
-- [ ] Error states (overheating, sensor failure) as events
-- [ ] Unit autodiscovery
+## Lovelace karta
 
-## Lovelace card
-
-The integration bundles a dashboard card. It is served and registered
-automatically — no extra HACS frontend repository, no manual resource. Add it
-from the card picker (*Kaiser Smokehouse Card*) or by YAML:
+Integrace rovnou obsahuje kartu na dashboard. Servíruje a registruje se
+sama — žádné další repo v HACS, žádné ruční přidávání resource. Přidáš ji
+z výběru karet (*Kaiser Smokehouse Card*) nebo YAMLem:
 
 ```yaml
 type: custom:kaiser-smokehouse-card
-device: <device id>   # pick the smokehouse in the visual editor
-title: Smokehouse     # optional
-sounds: true          # chime on this device
-voice: true           # spoken announcement (cs/en/de/fr)
+device: <id zařízení>   # vybereš ve vizuálním editoru
+title: Udírna           # volitelné
+sounds: true            # gong na tomto zařízení
+voice: true             # hlasové oznámení (cs/en/de/fr)
 ```
 
-| Wizard – what are you smoking | Recommended values | Summary & start |
+| Průvodce — co udíte | Doporučené hodnoty | Souhrn a start |
 | --- | --- | --- |
-| ![Step 1](docs/wizard-step1.png) | ![Step 2](docs/wizard-step2.png) | ![Step 3](docs/wizard-step3.png) |
+| ![Krok 1](docs/wizard-step1.png) | ![Krok 2](docs/wizard-step2.png) | ![Krok 3](docs/wizard-step3.png) |
 
-| Light theme | Dark theme |
+| Světlé téma | Tmavé téma |
 | --- | --- |
-| ![Card](docs/card-idle.png) | ![Card dark](docs/card-dark.png) |
+| ![Karta](docs/card-idle.png) | ![Tmavá karta](docs/card-dark.png) |
 
-What it does:
+Co umí:
 
-- **Live state** — chamber vs. target, meat probes, air pump, heating;
-  follows your Home Assistant theme and language
-- **Guided smoking wizard** — profiles from the manufacturer's manual (trout,
-  salmon, pork belly, poultry, sausages, cheese; cold-smoke profiles keep the
-  heater off and use a timer instead), recommended chamber/core/air-pump
-  values, delta‑T option and an optional chip-kindling phase
-  (air pump 100 % for 10 minutes, then back to the profile value)
-- **Drying mode** — optional pre-smoke phase (30–60 min) at 70 % of the
-  chamber target with the air pump off; the card reminds you to keep the door
-  ajar and, when drying ends, starts the smoke and tells you to close the
-  smokehouse
-- **Pasteurization watchdog** — once the core reaches the target it counts the
-  required holding time (65 °C → 7 min · 63 → 15 · 60 → 35 · 58 → 120) and
-  only then announces the smoking as done
-- **Alerts** — full-screen overlay with a chime and a voice announcement,
-  repeated until confirmed; also when the unit switches itself off or the
-  connection is lost
-- **Finish estimate** from the meat-probe temperature trend
+- **Živý stav** — komora vs. cíl, sondy, dmychadlo, topení; přebírá téma
+  i jazyk Home Assistantu
+- **Průvodce uzením** — profily z manuálu výrobce (pstruh, losos, vepřový
+  bok, drůbež, klobásy, sýr; studené profily nechají spirálu vypnutou a jedou
+  na časovač), doporučené hodnoty komory/jádra/dmychadla, volba delta‑T
+  a volitelné rozpálení štěpky (dmychadlo 100 % na 10 minut, pak zpět)
+- **Režim sušení** — volitelná fáze před kouřem (30–60 min) na 70 % cílové
+  teploty bez dmychadla; karta připomene pootevřená dvířka a po dosušení
+  spustí kouř s výzvou „zavři udírnu"
+- **Pasterizační hlídka** — po dosažení cíle v jádře odpočítá povinnou dobu
+  držení (65 °C → 7 min · 63 → 15 · 60 → 35 · 58 → 120) a teprve pak ohlásí
+  uzení za dokončené
+- **Upozornění** — celoobrazovkové okno s gongem a hlasovým oznámením,
+  opakuje se do potvrzení; také při samovypnutí jednotky nebo ztrátě spojení
+- **Odhad dokončení** z trendu teploty sondy
 
-Notes:
+Poznámky:
 
-- Browsers unlock audio only after the page has been touched once — on a wall
-  tablet, tap anywhere (or use *Test sound* in the wizard) after loading.
-- The smoking session (profile, countdowns) is kept per display in the
-  browser's local storage; the safety-relevant shutoff runs in the unit itself
-  (auto shutoff at core target).
-- For push notifications to your phone, pair it with a plain automation:
+- Prohlížeč pustí zvuk až po prvním dotyku stránky — na nástěnném tabletu
+  stačí po načtení jednou klepnout (nebo „Vyzkoušet zvuk" v průvodci).
+- Relace uzení (profil, odpočty) se drží v prohlížeči daného displeje;
+  bezpečnostní vypnutí při dosažení jádra běží v samotné jednotce.
+- Push na mobil vyřeší běžná automatizace:
 
 ```yaml
 automation:
-  - alias: Smokehouse finished – push
+  - alias: Uzení dokončeno – push
     triggers:
       - trigger: numeric_state
-        entity_id: sensor.<your_device>_meat_probe_1
+        entity_id: sensor.<tvoje_zarizeni>_vpichova_sonda_1
         above: 62.5
         for: "00:15:00"
     actions:
-      - action: notify.mobile_app_<your_phone>
+      - action: notify.mobile_app_<tvuj_telefon>
         data:
-          message: "Smoking finished — core target held."
+          message: "Uzení dokončeno — jádro drželo cíl."
 ```
 
-## Prerequisites
+## Příprava
 
-1. The control unit is connected to your Wi‑Fi (see the unit's manual: AP mode
-   via the `SmokeHouseNet` hotspot, or WPS pairing).
-2. You know its IP address — it is shown in the unit's **SET** menu (or long-press
-   the control knob), and opening `http://<ip>` in a browser shows the unit's
-   own web page. Consider giving the unit a **DHCP reservation** in your router
-   so the address never changes.
+1. Jednotka je připojená na tvou Wi‑Fi (dle manuálu: AP režim přes hotspot
+   `SmokeHouseNet`, nebo párování přes WPS).
+2. Znáš její IP adresu — zobrazí ji menu **SET** a na `http://<ip>` běží její
+   vlastní webová stránka. Doporučuji jednotce vyhradit **DHCP rezervaci**
+   v routeru, ať se adresa nemění.
 
-## Installation
+## Instalace
 
-### HACS (recommended)
+### HACS (doporučeno)
 
-1. Open **HACS** in Home Assistant
-2. Three-dot menu (top right) → **Custom repositories**
-3. Repository: `https://github.com/schotek/ha-kaiser-smokehouse`, type: **Integration** → **Add**
-4. Search for **Kaiser Smokehouse**, open it and press **Download**
-5. **Restart Home Assistant** (Settings → System → Restart)
+1. Otevři **HACS** v Home Assistantu
+2. Menu se třemi tečkami (vpravo nahoře) → **Custom repositories**
+3. Repozitář `https://github.com/schotek/ha-kaiser-smokehouse`, typ
+   **Integration** → **Přidat**
+4. Vyhledej **Kaiser Smokehouse** a dej **Stáhnout**
+5. **Restartuj Home Assistant** (Nastavení → Systém → Restartovat)
 
-### Manual
+### Ručně
 
-1. Download the [latest release](https://github.com/schotek/ha-kaiser-smokehouse/releases)
-   (or clone this repository)
-2. Copy the `custom_components/kaiser_smokehouse` folder into the
-   `config/custom_components/` folder of your Home Assistant installation
-3. Restart Home Assistant
+1. Stáhni [poslední release](https://github.com/schotek/ha-kaiser-smokehouse/releases)
+   (nebo naklonuj repozitář)
+2. Složku `custom_components/kaiser_smokehouse` zkopíruj do
+   `config/custom_components/` své instalace
+3. Restartuj Home Assistant
 
-## Setup
+## Nastavení
 
-1. Go to **Settings → Devices & services**
-2. Press **Add integration** and search for **Kaiser Smokehouse**
-3. Enter the IP address of the control unit (e.g. `192.168.1.50`) and submit
+1. **Nastavení → Zařízení a služby → Přidat integraci → Kaiser Smokehouse**
+2. Zadej IP adresu jednotky a potvrď
 
-A device called *Kaiser smokehouse (your IP)* appears with all entities. Values
-refresh every 10 seconds; setpoints and switches are written to the unit
-immediately — you can verify them on the unit's display or its own web page.
+Objeví se zařízení *Kaiser smokehouse (tvoje IP)* se všemi entitami. Hodnoty
+se obnovují každých 10 s; zápisy (cíle, přepínače) jdou do jednotky okamžitě —
+ověříš je na jejím displeji nebo webové stránce.
 
-## Entities
+## Entity
 
-| Entity | Type | Notes |
+| Entita | Typ | Poznámka |
 | --- | --- | --- |
-| Chamber temperature | sensor | grey chamber sensor |
-| Meat probe 1 / 2 | sensor | `unavailable` when not plugged in |
-| Air pump | sensor + number | SMOKEMEISTER compressor level in % |
-| Chamber target | number | 15–145 °C |
-| Core target | number | 45–95 °C, main (red) probe |
-| Power | switch | unit ON/OFF |
-| Auto shutoff at core target | switch | heater stops when the core target is reached |
-| Delta‑T mode | switch | chamber tracks core + max 20 °C |
-| Heating | binary sensor | heating coil active |
+| Teplota komory | sensor | šedé čidlo v udírně |
+| Vpichová sonda 1 / 2 | sensor | `nedostupná`, když není zapojená |
+| Dmychadlo | sensor + number | kompresor SMOKEMEISTER v % |
+| Cílová teplota komory | number | 15–145 °C |
+| Cílová teplota jádra | number | 45–95 °C, hlavní (červená) sonda |
+| Napájení | switch | zapnutí/vypnutí jednotky |
+| Auto-vypnutí při dosažení jádra | switch | spirála vypne po dosažení cíle |
+| Režim delta T | switch | komora drží jádro + max. 20 °C |
+| Topení | binary sensor | spirála právě topí |
 
-## How it talks to the unit
+## Jak mluví s jednotkou
 
-The unit serves `GET /data.xml` with all values and accepts
-`POST /home` with `name=<param>&value=<value>` — the same API its own web page
-uses. No authentication is involved; keep the unit on a trusted network.
+Jednotka servíruje `GET /data.xml` se všemi hodnotami a přijímá
+`POST /home` s tělem `name=<param>&value=<hodnota>` — stejné API používá její
+vlastní webová stránka. Bez autentizace; drž jednotku v důvěryhodné síti.
 
 ---
 
-Česká verze: [README.cs.md](README.cs.md)
+English version: [README.en.md](README.en.md)
 
-## License
+## Licence
 
 [MIT](LICENSE)
